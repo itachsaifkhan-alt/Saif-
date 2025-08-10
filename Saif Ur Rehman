@@ -1,0 +1,119 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const FriendlyShopApp());
+}
+
+class FriendlyShopApp extends StatefulWidget {
+  const FriendlyShopApp({super.key});
+
+  @override
+  State<FriendlyShopApp> createState() => _FriendlyShopAppState();
+}
+
+class _FriendlyShopAppState extends State<FriendlyShopApp> {
+  bool isUrdu = false;
+  String selectedPayment = '';
+
+  final List<Map<String, String>> paymentMethods = [
+    {'name': 'Debit / Credit Card', 'icon': '💳'},
+    {'name': 'Salary Debit Card', 'icon': '🏦'},
+    {'name': 'Mobile Wallet', 'icon': '📱'},
+    {'name': 'Cash on Delivery', 'icon': '💵'},
+  ];
+
+  void toggleLanguage() {
+    setState(() {
+      isUrdu = !isUrdu;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Friendly Shop',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(primarySwatch: Colors.deepOrange),
+      home: Scaffold(
+        appBar: AppBar(
+          title: Text(isUrdu ? 'فرینڈلی شاپ' : 'Friendly Shop'),
+          actions: [
+            TextButton(
+              onPressed: toggleLanguage,
+              child: Text(
+                isUrdu ? 'English' : 'اردو',
+                style: const TextStyle(color: Colors.white),
+              ),
+            )
+          ],
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            children: [
+              Text(
+                isUrdu ? 'ادائیگی کا طریقہ منتخب کریں' : 'Select Payment Method',
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 20),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: paymentMethods.length,
+                  itemBuilder: (context, index) {
+                    final method = paymentMethods[index];
+                    return Card(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      child: RadioListTile<String>(
+                        value: method['name']!,
+                        groupValue: selectedPayment,
+                        title: Text(isUrdu ? _toUrdu(method['name']!) : method['name']!),
+                        secondary: Text(method['icon']!, style: const TextStyle(fontSize: 24)),
+                        onChanged: (value) {
+                          setState(() {
+                            selectedPayment = value!;
+                          });
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
+              ElevatedButton(
+                onPressed: selectedPayment.isEmpty
+                    ? null
+                    : () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              isUrdu
+                                  ? 'منتخب کردہ: $selectedPayment'
+                                  : 'Selected: $selectedPayment',
+                            ),
+                          ),
+                        );
+                      },
+                style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+                child: Text(isUrdu ? 'ادائیگی کریں' : 'Proceed to Pay'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _toUrdu(String text) {
+    switch (text) {
+      case 'Debit / Credit Card':
+        return 'ڈیبٹ / کریڈٹ کارڈ';
+      case 'Salary Debit Card':
+        return 'سالری ڈیبٹ کارڈ';
+      case 'Mobile Wallet':
+        return 'موبائل والیٹ';
+      case 'Cash on Delivery':
+        return 'کیس آن ڈلیوری';
+      default:
+        return text;
+    }
+  }
+}
